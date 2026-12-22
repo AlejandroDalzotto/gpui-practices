@@ -1,9 +1,9 @@
 use std::fmt::Display;
 
 use gpui::{
-    AppContext, Bounds, Context, InteractiveElement, IntoElement, ParentElement, QuitMode, Render,
-    Rgba, StatefulInteractiveElement, Styled, TaskExt, Window, WindowOptions, div, px, rgb, size,
-    white,
+    App, AppContext, Bounds, ClickEvent, Context, InteractiveElement, IntoElement, ParentElement,
+    QuitMode, Render, RenderOnce, Rgba, StatefulInteractiveElement, Styled, TaskExt, Window,
+    WindowOptions, div, px, rgb, size, white,
 };
 use gpui_platform::application;
 
@@ -36,6 +36,7 @@ struct Root {
 impl Render for Root {
     fn render(&mut self, _: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         div()
+            .size_full()
             .flex()
             .flex_col()
             .items_center()
@@ -50,28 +51,47 @@ impl Render for Root {
                 0xffffff
             }))
             .child(format!("current theme: {}", self.theme))
-            .child(
-                div()
-                    .id("toggle-button")
-                    .py_1()
-                    .px_3()
-                    .text_center()
-                    .w_full()
-                    .max_w_2_4()
-                    .rounded(px(8.0))
-                    .cursor_pointer()
-                    .bg(rgb(0xfb872b))
-                    .text_color(white())
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.theme = if this.theme == Theme::LIGHT {
-                            Theme::DARK
-                        } else {
-                            Theme::LIGHT
-                        };
-                        cx.notify();
-                    }))
-                    .child("toggle"),
-            )
+            .child(ToggleThemeButton::new(cx.listener(|this, _, _, cx| {
+                this.theme = if this.theme == Theme::LIGHT {
+                    Theme::DARK
+                } else {
+                    Theme::LIGHT
+                };
+                cx.notify();
+            })))
+    }
+}
+
+type ClickHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App) + 'static>;
+
+#[derive(IntoElement)]
+struct ToggleThemeButton {
+    on_click: ClickHandler,
+}
+
+impl ToggleThemeButton {
+    fn new(on_click: impl Fn(&ClickEvent, &mut Window, &mut App) + 'static) -> Self {
+        Self {
+            on_click: Box::new(on_click),
+        }
+    }
+}
+
+impl RenderOnce for ToggleThemeButton {
+    fn render(self, _window: &mut Window, _cx: &mut gpui::App) -> impl IntoElement {
+        div()
+            .id("toggle-button")
+            .py_1()
+            .px_3()
+            .text_center()
+            .w_full()
+            .max_w_2_4()
+            .rounded(px(8.0))
+            .cursor_pointer()
+            .bg(rgb(0xfb872b))
+            .text_color(white())
+            .on_click(self.on_click)
+            .child("toggle")
     }
 }
 
