@@ -90,7 +90,7 @@ impl Render for Root {
 }
 ```
 
-The old Root view hold the main UI and the toggle button (cb312763c6df064a694458b469bc51794259ac2d).
+The old Root view hold the main UI and the toggle button ([cb31276](https://github.com/AlejandroDalzotto/gpui-practices/commit/cb312763c6df064a694458b469bc51794259ac2d)).
 
 After:
 
@@ -158,7 +158,7 @@ impl RenderOnce for ToggleThemeButton {
 }
 ```
 
-Now the `ToggleThemeButton` is a reusable component by implementing the trait `RenderOnce` and `#[derive(IntoElement)]` in the struct declaration. Here, the button receives the `on_click` handler as a value in the struct through the implemented `new()` function (bc9ff00f5b8524822f452620d129d7170667791b).
+Now the `ToggleThemeButton` is a reusable component by implementing the trait `RenderOnce` and `#[derive(IntoElement)]` in the struct declaration. Here, the button receives the `on_click` handler as a value in the struct through the implemented `new()` function ([bc9ff00](https://github.com/AlejandroDalzotto/gpui-practices/commit/bc9ff00f5b8524822f452620d129d7170667791b)).
 
 #### Why it works
 
