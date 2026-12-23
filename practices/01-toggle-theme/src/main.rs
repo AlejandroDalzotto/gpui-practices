@@ -7,24 +7,40 @@ use gpui::{
 };
 use gpui_platform::application;
 
-fn bg_theme(theme: &Theme) -> Rgba {
-    match theme {
-        Theme::DARK => rgb(0x0a0a0a),
-        Theme::LIGHT => rgb(0xffffff),
-    }
+#[derive(Clone, Copy)]
+enum Theme {
+    Dark,
+    Light,
 }
 
-#[derive(PartialEq)]
-enum Theme {
-    DARK,
-    LIGHT,
+impl Theme {
+    fn toggled(self) -> Self {
+        match self {
+            Self::Dark => Self::Light,
+            Self::Light => Self::Dark,
+        }
+    }
+
+    fn background(self) -> Rgba {
+        match self {
+            Self::Dark => rgb(0x0a0a0a),
+            Self::Light => rgb(0xffffff),
+        }
+    }
+
+    fn foreground(self) -> Rgba {
+        match self {
+            Self::Dark => rgb(0xffffff),
+            Self::Light => rgb(0x0a0a0a),
+        }
+    }
 }
 
 impl Display for Theme {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
-            Self::LIGHT => write!(f, "light"),
-            Self::DARK => write!(f, "dark"),
+            Self::Light => write!(f, "light"),
+            Self::Dark => write!(f, "dark"),
         }
     }
 }
@@ -42,21 +58,13 @@ impl Render for Root {
             .items_center()
             .justify_center()
             .gap_4()
-            .bg(bg_theme(&self.theme))
+            .bg(self.theme.background())
             .text_center()
             .text_xl()
-            .text_color(rgb(if self.theme == Theme::LIGHT {
-                0x0a0a0a
-            } else {
-                0xffffff
-            }))
+            .text_color(self.theme.foreground())
             .child(format!("current theme: {}", self.theme))
             .child(ToggleThemeButton::new(cx.listener(|this, _, _, cx| {
-                this.theme = if this.theme == Theme::LIGHT {
-                    Theme::DARK
-                } else {
-                    Theme::LIGHT
-                };
+                this.theme = this.theme.toggled();
                 cx.notify();
             })))
     }
@@ -106,7 +114,7 @@ fn main() {
             },
             |_, cx| {
                 cx.new(|_| Root {
-                    theme: Theme::LIGHT,
+                    theme: Theme::Light,
                 })
             },
         )
