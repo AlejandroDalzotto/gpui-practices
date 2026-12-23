@@ -2,7 +2,7 @@
 
 ### How a gpui app starts
 
-Every gpui app apparently starts by the `application()` function imported from gpui_platform. It tells the OS how to create the app. `run()` starts the event loop and gives an App context to the startup closure. In this initial closure, the examples usually define the window's options such as dimensions, the titlebar, bounds, and a large etc.
+Every gpui app apparently starts by the `application()` function imported from gpui_platform. It selects the implementation for the operating system (on Windows, Win32) and creates the GPUI application on top of it. `run()` starts the event loop and gives an App context to the startup closure. In this initial closure, the examples usually define the window's options such as dimensions, the titlebar, bounds, and a large etc.
 
 ### How to style the UI
 
@@ -90,7 +90,7 @@ impl Render for Root {
 }
 ```
 
-The old Root Element hold the main UI and the toggle button (cb312763c6df064a694458b469bc51794259ac2d).
+The old Root view hold the main UI and the toggle button (cb312763c6df064a694458b469bc51794259ac2d).
 
 After:
 
@@ -158,4 +158,11 @@ impl RenderOnce for ToggleThemeButton {
 }
 ```
 
-Now the `ToggleThemeButton` is a reusable component by implementing the trait `RenderOnce`. Here, the button receives the `on_click` handler as a value in the struct through the implemented `new()` function (bc9ff00f5b8524822f452620d129d7170667791b).
+Now the `ToggleThemeButton` is a reusable component by implementing the trait `RenderOnce` and `#[derive(IntoElement)]` in the struct declaration. Here, the button receives the `on_click` handler as a value in the struct through the implemented `new()` function (bc9ff00f5b8524822f452620d129d7170667791b).
+
+#### Why it works
+
+- `cx.listener` gives the click handler access to the view (`this`), so it can change its state.
+- `cx.notify()` tells GPUI the view changed and must be rendered again. Without it, the state changes but the UI may not update.
+- `Render` is for views: entities that keep state between renders.
+- `RenderOnce` is for components: built from plain data, rendered, and dropped.
