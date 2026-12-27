@@ -1,0 +1,9 @@
+[package]
+name = "i18n-switcher"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+gpui.workspace = true
+gpui_platform.workspace = true
+rust-i18n = "4.2.4"
