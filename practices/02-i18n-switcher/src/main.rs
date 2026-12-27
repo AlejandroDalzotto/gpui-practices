@@ -1,5 +1,3 @@
-use std::borrow::Cow;
-
 use gpui::{
     AppContext, Bounds, Context, FontWeight, IntoElement, ParentElement, QuitMode, Render,
     SharedString, Styled, TaskExt, TitlebarOptions, Window, WindowBounds, WindowOptions, div,
@@ -144,21 +142,6 @@ fn main() {
     rust_i18n::set_locale(DEFAULT_LANG);
 
     application().with_quit_mode(QuitMode::Default).run(|cx| {
-        let fonts = vec![
-            Cow::Borrowed(
-                &include_bytes!("../assets/fonts/segoe-ui-full-preview-pack/segoe-ui/segoe-ui.ttf")
-                    [..],
-            ),
-            Cow::Borrowed(
-                &include_bytes!(
-                    "../assets/fonts/segoe-ui-full-preview-pack/segoe-ui-bold/segoe-ui-bold.ttf"
-                )[..],
-            ),
-        ];
-        cx.text_system()
-            .add_fonts(fonts)
-            .expect("the bundled fonts should be valid");
-
         let bounds = Bounds::centered(None, size(px(760.0), px(480.0)), cx);
         cx.open_window(
             WindowOptions {
