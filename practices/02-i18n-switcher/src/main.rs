@@ -31,7 +31,7 @@ struct Root {
 impl Root {
     fn new() -> Self {
         Self {
-            font_family: "Lilex".into(),
+            font_family: "Segoe UI".into(),
             is_dropdown_open: false,
             minutes_to_departure: 45,
             pass: BoardingPass {
